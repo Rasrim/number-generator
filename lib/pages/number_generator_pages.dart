@@ -15,6 +15,9 @@ final math.Random random = math.Random();
 
   int firstNumber=0;
   int secondNumber=0;
+  int attempts=0;
+  bool gameFinished=false;
+  String? finalResult;
 
   int correct=0;
   int incorrect=0;
@@ -42,14 +45,17 @@ final math.Random random = math.Random();
   }
 
   void checkNumber(int index){
-    if(selectedIndex!= null){
+    if(selectedIndex!=null || gameFinished){
       return;
     }
     
     setState(() {
       selectedIndex=index;
-      int selectedNumber=index==0?firstNumber:secondNumber;
-      int otherNumber= index==0? secondNumber:firstNumber;
+      int selectedNumber=
+      index==0?firstNumber:secondNumber;
+      int otherNumber=
+       index==0? secondNumber:firstNumber;
+       attempts++;
       
       if(selectedNumber>otherNumber){
         correct++;
@@ -60,10 +66,24 @@ final math.Random random = math.Random();
         isCorrect=false;
         result="You Lose!!!";
       }
-    });
+      if(attempts==10){
+      gameFinished=true;
+      if(correct>incorrect){
+        finalResult="Congratulations! You are the Winner!!!";
+      }
+      else if(incorrect>correct){
+        finalResult="Sorry! You are the Loser!!!";
+      }
+      else{
+        finalResult="It's a Draw!!!";
+      }
+    }
+    }
+    );
   }
 
   void nextRound(){
+    if(gameFinished) return;
     setState(() {
       generateNumbers();
       selectedIndex=null;
@@ -76,9 +96,16 @@ final math.Random random = math.Random();
     setState(() {
       correct=0;
       incorrect=0;
+
+      attempts=0;
+      gameFinished=false;
+      finalResult=null;
+
       selectedIndex=null;
       isCorrect=null;
+
       generateNumbers();
+
       result="Select one side!!!";
     });
   }
@@ -106,13 +133,20 @@ final math.Random random = math.Random();
               number: selectedIndex==null ? "?" 
               :firstNumber.toString(),
               title: "Left",
-              onTap: selectedIndex==null
+              onTap: selectedIndex==null  && !gameFinished
               ?()=> checkNumber(0)
               :null,
             ),
             ),
 
-            const SizedBox(width: 20),
+            const SizedBox(height: 20),
+            Text(
+              "Attempts: $attempts/10",
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             Expanded(
               child: NumberOption(
               number: selectedIndex==null
@@ -120,7 +154,7 @@ final math.Random random = math.Random();
               : secondNumber.toString(),
 
               title: "Right",
-              onTap: selectedIndex== null 
+              onTap: selectedIndex== null && !gameFinished
               ?() => checkNumber(1)
               :null,
             ),
@@ -167,11 +201,20 @@ final math.Random random = math.Random();
               :Colors.red,
             ),
           ),
+          if(gameFinished)
+          Text(finalResult!,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: Colors.blue,
+          ),
+          ),
           
           const Spacer(),
           MyButtonWidget(
             text:"Next Round",
-            onPressed: selectedIndex!=null
+            onPressed: selectedIndex!=null&& !gameFinished
             ? nextRound
             :null,
           ),
